@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uni AI - Trợ lý của bạn</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#fff0f7,#eeeaff);color:#51445f}
+.app{max-width:760px;height:100dvh;margin:auto;background:white;display:flex;flex-direction:column}
+header{padding:20px;background:linear-gradient(120deg,#ffd9e9,#e4dcff);display:flex;align-items:center;gap:12px}
+.logo{font-size:35px}
+h2{margin:0;font-size:21px}
+header small{color:#77677f}
+main{padding:18px;overflow:auto;flex:1}
+.intro{background:#fff1f7;padding:15px;border-radius:17px;line-height:1.5}
+.topics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:17px 0}
+.topic{border:1px solid #eadcf0;background:white;border-radius:13px;padding:12px 3px;color:#594c66;cursor:pointer}
+.topic.active{background:#f4eaff;border-color:#b99be8}
+.topic span{display:block;font-size:23px;margin-bottom:5px}
+#messages{display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:12px 15px;border-radius:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#f2edff;align-self:flex-start}
+.user{background:#ffe7f0;align-self:flex-end}
+form{display:flex;gap:8px;padding:13px;border-top:1px solid #eee}
+input{min-width:0;flex:1;padding:13px;border:1px solid #e4d8eb;border-radius:25px;font-size:15px}
+button.send{border:0;border-radius:50%;width:46px;background:#bd9ce8;color:white;font-size:20px}
+.note{text-align:center;color:#988ca0;font-size:11px;padding:0 10px 10px}
+@media(max-width:430px){.topic{font-size:11px}.msg{max-width:95%}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo">🌷</div>
+<div><h2>Uni AI</h2><small>Trợ lý nhỏ đồng hành cùng bạn</small></div>
+</header>
+<main>
+<div class="intro">
+Xin chào! Mình là Uni 💗
+Mình có thể đồng hành cùng bạn trong học tập, du lịch, làm đẹp và cuộc sống.
+Hôm nay bạn muốn hỏi điều gì?
+</div>
+<div class="topics">
+<button class="topic active" data-topic="Học tập"><span>📚</span>Học tập</button>
+<button class="topic" data-topic="Du lịch"><span>✈️</span>Du lịch</button>
+<button class="topic" data-topic="Làm đẹp"><span>🎀</span>Làm đẹp</button>
+<button class="topic" data-topic="Tâm sự"><span>💬</span>Tâm sự</button>
+</div>
+<div id="messages" aria-live="polite"></div>
+</main>
+<form id="chatForm">
+<input id="question" placeholder="Nhắn tin với Uni..." autocomplete="off">
+<button class="send" type="submit">➤</button>
+</form>
+<div class="note">Uni AI • Hãy trò chuyện văn minh và an toàn nhé 💗</div>
+</div>
+<script>
+let topic="Học tập";
+const messages=document.getElementById("messages");
+const input=document.getElementById("question");
+
+document.querySelectorAll(".topic").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".topic").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  topic=button.dataset.topic;
+  add("Mình đang chuyển sang chủ đề "+topic+". Bạn muốn hỏi gì nè? 🌷","bot");
+ });
+});
+
+function add(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ messages.appendChild(div);
+ div.scrollIntoView({behavior:"smooth",block:"end"});
+}
+
+document.getElementById("chatForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const question=input.value.trim();
+ if(!question)return;
+ add(question,"user");
+ input.value="";
+ const loading=document.createElement("div");
+ loading.className="msg bot";
+ loading.textContent="Uni đang suy nghĩ... 💭";
+ messages.appendChild(loading);
+
+ try{
+  const response=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:question,topic:topic})
+  });
+  if(!response.ok)throw new Error("API chưa sẵn sàng");
+  const data=await response.json();
+  loading.textContent=data.reply || "Uni chưa nhận được câu trả lời.";
+ }catch(error){
+  loading.textContent="Uni chưa được kết nối với AI thật. Mình cần hoàn thành bước kết nối máy chủ AI an toàn trước nhé! 💗";
+ }
+});
+</script>
+</body>
+</html>
